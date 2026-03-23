@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 12 STEM – Beni Suef</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0d14;--surface:#111520;--card:#161c2d;--border:rgba(255,255,255,0.07);
+  --math:#f0a500;--mech:#00c9a7;--stat:#e05c8a;
+  --text:#e8ecf4;--muted:#7a8299;--r:16px;--nav-h:62px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+
+/* ── NAVBAR ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);
+  background:rgba(10,13,20,0.93);backdrop-filter:blur(22px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 2rem;
+}
+.brand{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--muted);letter-spacing:.05em}
+.brand b{color:var(--math)}
+.nav-links{display:flex;gap:.4rem}
+.nav-links button{
+  background:none;border:1px solid transparent;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;
+  padding:.38rem 1rem;border-radius:50px;cursor:pointer;transition:all .25s;
+}
+.nav-links button:hover{color:var(--text);border-color:var(--border);background:var(--card)}
+.nav-links button.active{color:#0a0d14;font-weight:700}
+.nav-links button.active.p0{background:var(--text);border-color:var(--text)}
+.nav-links button.active.p1{background:var(--math);border-color:var(--math)}
+.nav-links button.active.p2{background:var(--mech);border-color:var(--mech)}
+.nav-links button.active.p3{background:var(--stat);border-color:var(--stat)}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.burger span{display:block;width:22px;height:2px;background:var(--muted);border-radius:2px;transition:.3s}
+@media(max-width:680px){
+  .burger{display:flex}
+  .nav-links{
+    display:none;flex-direction:column;gap:.3rem;
+    position:absolute;top:var(--nav-h);left:0;right:0;
+    background:var(--surface);padding:1rem 1.5rem;
+    border-bottom:1px solid var(--border);
+  }
+  .nav-links.open{display:flex}
+}
+
+/* ── PROGRESS BAR ── */
+#prog{position:fixed;top:var(--nav-h);left:0;right:0;height:3px;z-index:999}
+#prog-bar{height:100%;width:0;transition:width .1s linear}
+
+/* ── PAGE ENGINE ── */
+#pages{position:fixed;top:var(--nav-h);left:0;right:0;bottom:0;overflow:hidden}
+.page{
+  position:absolute;inset:0;overflow-y:auto;
+  opacity:0;pointer-events:none;
+  transform:translateY(30px);
+  transition:opacity .42s ease,transform .42s ease;
+}
+.page.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.page.out{opacity:0;transform:translateY(-30px);transition:opacity .28s ease,transform .28s ease}
+.wrap{max-width:1060px;margin:0 auto;padding:60px 2rem}
+@media(max-width:600px){.wrap{padding:44px 1.25rem}}
+
+/* ── SIDE DOTS ── */
+#dots{
+  position:fixed;right:1.3rem;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:.65rem;z-index:900;
+}
+#dots button{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.15);border:none;cursor:pointer;transition:all .3s;padding:0;
+}
+#dots button.active{transform:scale(1.6)}
+@media(max-width:600px){#dots{display:none}}
+
+/* ══ HOME ══ */
+.home-inner{
+  min-height:calc(100vh - var(--nav-h));
+  display:flex;flex-direction:column;justify-content:center;
+  max-width:1060px;margin:0 auto;padding:60px 2rem;position:relative;
+}
+.home-inner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 50% at 15% 45%,rgba(240,165,0,.09) 0%,transparent 70%),
+    radial-gradient(ellipse 45% 55% at 85% 55%,rgba(0,201,167,.07) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 15%,rgba(224,92,138,.06) 0%,transparent 70%);
+}
+.badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+  color:var(--mech);background:rgba(0,201,167,.08);
+  border:1px solid rgba(0,201,167,.22);
+  padding:.32rem .85rem;border-radius:50px;
+  margin-bottom:1.6rem;letter-spacing:.1em;text-transform:uppercase;width:fit-content;
+}
+.badge::before{content:'◉';animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+h1.hero{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.5rem,6.2vw,5rem);font-weight:900;line-height:1.07;
+  margin-bottom:1rem;max-width:840px;
+}
+.c-m{color:var(--math)}.c-c{color:var(--mech)}.c-s{color:var(--stat)}
+.hero-sub{color:var(--muted);max-width:480px;font-size:1.04rem;margin-bottom:2.8rem}
+.pills{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:3.4rem}
+.pill{padding:.44rem 1.1rem;border-radius:50px;font-size:.82rem;font-weight:600;border:1px solid}
+.pm{color:var(--math);border-color:rgba(240,165,0,.3);background:rgba(240,165,0,.07)}
+.pc{color:var(--mech);border-color:rgba(0,201,167,.3);background:rgba(0,201,167,.07)}
+.ps{color:var(--stat);border-color:rgba(224,92,138,.3);background:rgba(224,92,138,.07)}
+.team-lbl{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-bottom:.9rem}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.9rem}
+.team-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.3rem 1.5rem;transition:all .3s;
+  position:relative;overflow:hidden;
+}
+.team-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--math),var(--mech));
+  transform:scaleX(0);transform-origin:left;transition:.3s;
+}
+.team-card:hover{transform:translateY(-3px);border-color:rgba(240,165,0,.3);box-shadow:0 0 28px rgba(240,165,0,.12)}
+.team-card:hover::after{transform:scaleX(1)}
+.ti{font-size:1.65rem;margin-bottom:.4rem}.tn{font-weight:600;font-size:.94rem}
+.subj-nav{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2.5rem}
+.sbtn{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.72rem 1.55rem;border-radius:12px;
+  font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;
+  border:1px solid;cursor:pointer;transition:all .3s;
+}
+.sbtn-m{color:var(--math);border-color:rgba(240,165,0,.35);background:rgba(240,165,0,.07)}
+.sbtn-m:hover{background:rgba(240,165,0,.16);box-shadow:0 0 20px rgba(240,165,0,.2);transform:translateY(-2px)}
+.sbtn-c{color:var(--mech);border-color:rgba(0,201,167,.35);background:rgba(0,201,167,.07)}
+.sbtn-c:hover{background:rgba(0,201,167,.16);box-shadow:0 0 20px rgba(0,201,167,.2);transform:translateY(-2px)}
+.sbtn-s{color:var(--stat);border-color:rgba(224,92,138,.35);background:rgba(224,92,138,.07)}
+.sbtn-s:hover{background:rgba(224,92,138,.16);box-shadow:0 0 20px rgba(224,92,138,.2);transform:translateY(-2px)}
+
+/* ══ SUBJECT HEADER ══ */
+.pg-hdr{padding:52px 0 32px;border-bottom:1px solid var(--border);margin-bottom:2.4rem}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;
+  letter-spacing:.15em;text-transform:uppercase;
+  display:flex;align-items:center;gap:.5rem;margin-bottom:.65rem;
+}
+.eyebrow::after{content:'';width:44px;height:1px;background:currentColor;opacity:.3}
+h2.pg-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1;margin-bottom:.45rem}
+.pg-desc{color:var(--muted);max-width:520px;font-size:.96rem}
+
+/* ══ FILE BLOCK ══ */
+.file-block{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:2.4rem;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.file-hdr{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.4rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.7rem}
+.file-info{display:flex;align-items:center;gap:.65rem}
+.ficon{font-size:1.25rem}
+.fname{font-weight:600;font-size:.9rem}
+.ftype{font-size:.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.file-acts{display:flex;gap:.45rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.35rem;padding:.44rem .95rem;border-radius:8px;font-size:.79rem;font-weight:600;text-decoration:none;border:1px solid;transition:all .22s;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bm{color:var(--math);border-color:rgba(240,165,0,.35);background:rgba(240,165,0,.06)}.bm:hover{background:rgba(240,165,0,.16)}
+.bc{color:var(--mech);border-color:rgba(0,201,167,.35);background:rgba(0,201,167,.06)}.bc:hover{background:rgba(0,201,167,.16)}
+.bs{color:var(--stat);border-color:rgba(224,92,138,.35);background:rgba(224,92,138,.06)}.bs:hover{background:rgba(224,92,138,.16)}
+.pdf-frame{width:100%;height:500px;border:none;display:block;background:#fff}
+@media(max-width:600px){.pdf-frame{height:320px}}
+
+/* ══ VIDEO ══ */
+.video-block{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:2.4rem;box-shadow:0 0 40px rgba(0,201,167,.11),0 8px 40px rgba(0,0,0,.3)}
+.vid-hdr{display:flex;align-items:center;gap:.55rem;padding:.85rem 1.4rem;border-bottom:1px solid var(--border);font-weight:600;font-size:.88rem}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--mech);animation:blink 2s infinite}
+.vid-ratio{position:relative;padding-bottom:56.25%;height:0;overflow:hidden}
+.vid-ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+
+/* ══ QUIZ ══ */
+.quiz-block{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:2rem;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+.quiz-title{font-family:'Playfair Display',serif;font-size:1.32rem;font-weight:700;margin-bottom:.22rem}
+.quiz-meta{font-size:.77rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:1.7rem}
+.qc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.35rem;margin-bottom:.95rem;transition:border-color .3s}
+.qnum{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.42rem}
+.qtxt{font-weight:600;font-size:.96rem;margin-bottom:.85rem;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:.42rem}
+.opt{display:flex;align-items:center;gap:.65rem;padding:.62rem .9rem;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all .2s;font-size:.87rem;user-select:none}
+.opt:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+.opt input{accent-color:var(--math)}
+.opt.correct{border-color:var(--mech);background:rgba(0,201,167,.1);color:var(--mech)}
+.opt.wrong{border-color:var(--stat);background:rgba(224,92,138,.08)}
+.exp{display:none;margin-top:.85rem;padding:.78rem .9rem;border-radius:8px;border-left:3px solid;font-size:.84rem;line-height:1.6;background:rgba(255,255,255,.03)}
+.exp.show{display:block}
+.em{border-color:var(--math);color:#e0c87a}.ec{border-color:var(--mech);color:#6ee8d2}.es{border-color:var(--stat);color:#f09fc0}
+.elbl{font-family:'JetBrains Mono',monospace;font-size:.67rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.28rem}
+.qc.ok{border-color:rgba(0,201,167,.3)}.qc.err{border-color:rgba(224,92,138,.25)}
+.quiz-foot{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.7rem}
+.bsub{padding:.7rem 1.85rem;border-radius:10px;font-size:.9rem;font-weight:700;border:none;cursor:pointer;transition:all .3s;font-family:inherit}
+.sm{background:var(--math);color:#0a0d14}.sm:hover{background:#f8b800;box-shadow:0 0 22px rgba(240,165,0,.5);transform:translateY(-2px)}
+.sc{background:var(--mech);color:#0a0d14}.sc:hover{background:#00debb;box-shadow:0 0 22px rgba(0,201,167,.5);transform:translateY(-2px)}
+.ss{background:var(--stat);color:#fff}.ss:hover{background:#f06f9a;box-shadow:0 0 22px rgba(224,92,138,.5);transform:translateY(-2px)}
+.bsub:disabled{opacity:.38;cursor:default;transform:none!important;box-shadow:none!important}
+.score-box{display:none;align-items:center;gap:.5rem;padding:.62rem 1.25rem;border-radius:10px;font-weight:700;font-size:.95rem;font-family:'JetBrains Mono',monospace;background:var(--surface);border:1px solid var(--border)}
+.score-box.show{display:flex}
+.sg{color:var(--mech)}.so{color:var(--math)}.sl{color:var(--stat)}
+.breset{padding:.54rem 1.25rem;border-radius:8px;font-size:.82rem;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:.2s;font-family:inherit}
+.breset:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+
+/* ══ FOOTER ══ */
+.pg-foot{text-align:center;padding:2.4rem 2rem;border-top:1px solid var(--border);margin-top:3rem;color:var(--muted);font-size:.81rem}
+.pg-foot b{color:var(--math)}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="brand">STEM <b>//</b> Beni Suef</div>
+  <button class="burger" onclick="toggleBurger()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links" id="nl">
+    <button class="p0 active" onclick="goPage(0)">Home</button>
+    <button class="p1" onclick="goPage(1)">Mathematics</button>
+    <button class="p2" onclick="goPage(2)">Mechanics</button>
+    <button class="p3" onclick="goPage(3)">Statistics</button>
+  </div>
+</nav>
+
+<!-- PROGRESS -->
+<div id="prog"><div id="prog-bar"></div></div>
+
+<!-- SIDE DOTS -->
+<div id="dots">
+  <button class="active" onclick="goPage(0)" title="Home"></button>
+  <button onclick="goPage(1)" title="Mathematics"></button>
+  <button onclick="goPage(2)" title="Mechanics"></button>
+  <button onclick="goPage(3)" title="Statistics"></button>
+</div>
+
+<!-- ════ PAGES ════ -->
+<div id="pages">
+
+  <!-- PAGE 0: HOME -->
+  <div class="page active" id="page-0">
+    <div class="home-inner">
+      <div class="badge">Grade 12 · Academic Year 2024–2025</div>
+      <h1 class="hero">
+        Grade 12 STEM<br>
+        <span class="c-m">Mathematics,</span>
+        <span class="c-c">Mechanics</span>
+        &amp; <span class="c-s">Statistics</span>
+      </h1>
+      <p class="hero-sub">A STEM project by students of Beni Suef STEM School covering Differential Equations, Angular Momentum, and Probability.</p>
+      <div class="pills">
+        <span class="pill pm">📐 Differential Equations</span>
+        <span class="pill pc">⚙️ Angular Momentum</span>
+        <span class="pill ps">📊 Probability Theory</span>
+      </div>
+      <div class="team-lbl">Project Team (Alphabetical)</div>
+      <div class="team-grid">
+        <div class="team-card"><div class="ti">👨‍🔬</div><div class="tn">Ahmed Mohamed</div></div>
+        <div class="team-card"><div class="ti">👨‍💻</div><div class="tn">Kerolos Sameh</div></div>
+        <div class="team-card"><div class="ti">👨‍🏫</div><div class="tn">Mousa Sameh</div></div>
+        <div class="team-card"><div class="ti">👨‍🎓</div><div class="tn">Yusuf Mohamed</div></div>
+      </div>
+      <div class="subj-nav">
+        <button class="sbtn sbtn-m" onclick="goPage(1)">📐 Mathematics →</button>
+        <button class="sbtn sbtn-c" onclick="goPage(2)">⚙️ Mechanics →</button>
+        <button class="sbtn sbtn-s" onclick="goPage(3)">📊 Statistics →</button>
+      </div>
+    </div>
+    <div class="pg-foot">Grade 12 STEM · <b>Beni Suef STEM School</b> · 2024–2025<br><span style="font-size:.74rem;margin-top:.3rem;display:block">Ahmed Mohamed · Kerolos Sameh · Mousa Sameh · Yusuf Mohamed</span></div>
+  </div>
+
+  <!-- PAGE 1: MATHEMATICS -->
+  <div class="page" id="page-1">
+    <div class="wrap">
+      <div class="pg-hdr">
+        <div class="eyebrow" style="color:var(--math)">Subject 01</div>
+        <h2 class="pg-title">Mathematics</h2>
+        <p class="pg-desc">Differential Equations — the mathematics of change, from separation of variables to analytical solution techniques.</p>
+      </div>
+      <div class="file-block">
+        <div class="file-hdr">
+          <div class="file-info"><span class="ficon">📄</span><div><div class="fname">Mathematics – Differential Equations</div><div class="ftype">PDF Document · Google Drive</div></div></div>
+          <div class="file-acts">
+            <a class="btn bm" href="https://drive.google.com/file/d/1oDlJsQ68w5oO77xc-Nec9fF0yBtQvYnJ/view" target="_blank">👁 View</a>
+            <a class="btn bm" href="https://drive.google.com/uc?export=download&id=1oDlJsQ68w5oO77xc-Nec9fF0yBtQvYnJ" target="_blank">⬇ Download</a>
+          </div>
+        </div>
+        <iframe class="pdf-frame" src="https://drive.google.com/file/d/1oDlJsQ68w5oO77xc-Nec9fF0yBtQvYnJ/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="quiz-block" id="math-qb">
+        <div class="quiz-title">Mathematics Quiz</div>
+        <div class="quiz-meta">15 Questions · Differential Equations · Score shown after submission</div>
+        <div id="math-qs"></div>
+        <div class="quiz-foot">
+          <button class="bsub sm" onclick="submitQuiz('math')">Submit Answers</button>
+          <div class="score-box" id="math-sc"></div>
+          <button class="breset" id="math-rst" style="display:none" onclick="resetQuiz('math')">↺ Retry</button>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot">Grade 12 STEM · <b>Beni Suef STEM School</b> · Mathematics</div>
+  </div>
+
+  <!-- PAGE 2: MECHANICS -->
+  <div class="page" id="page-2">
+    <div class="wrap">
+      <div class="pg-hdr">
+        <div class="eyebrow" style="color:var(--mech)">Subject 02</div>
+        <h2 class="pg-title">Mechanics</h2>
+        <p class="pg-desc">Conservation of Angular Momentum — from spinning figure skaters to orbiting planets, the symmetry of rotational physics.</p>
+      </div>
+      <div class="video-block">
+        <div class="vid-hdr"><span class="vdot"></span> Mechanics Lecture Video</div>
+        <div class="vid-ratio">
+          <iframe src="https://drive.google.com/file/d/1VNCg7PqZ_fuzpG2UlQMRXL7f7P-4Hhlz/preview" allow="autoplay" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="file-block">
+        <div class="file-hdr">
+          <div class="file-info"><span class="ficon">📄</span><div><div class="fname">Mechanics – Angular Momentum</div><div class="ftype">PDF Document · Google Drive</div></div></div>
+          <div class="file-acts">
+            <a class="btn bc" href="https://drive.google.com/file/d/1eC5tp_Ie0DPNc0mzVabDYvVcwe7nZQLo/view" target="_blank">👁 View</a>
+            <a class="btn bc" href="https://drive.google.com/uc?export=download&id=1eC5tp_Ie0DPNc0mzVabDYvVcwe7nZQLo" target="_blank">⬇ Download</a>
+          </div>
+        </div>
+        <iframe class="pdf-frame" src="https://drive.google.com/file/d/1eC5tp_Ie0DPNc0mzVabDYvVcwe7nZQLo/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="quiz-block" id="mech-qb">
+        <div class="quiz-title">Mechanics Quiz</div>
+        <div class="quiz-meta">15 Questions · Angular Momentum · Score shown after submission</div>
+        <div id="mech-qs"></div>
+        <div class="quiz-foot">
+          <button class="bsub sc" onclick="submitQuiz('mech')">Submit Answers</button>
+          <div class="score-box" id="mech-sc"></div>
+          <button class="breset" id="mech-rst" style="display:none" onclick="resetQuiz('mech')">↺ Retry</button>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot">Grade 12 STEM · <b>Beni Suef STEM School</b> · Mechanics</div>
+  </div>
+
+  <!-- PAGE 3: STATISTICS -->
+  <div class="page" id="page-3">
+    <div class="wrap">
+      <div class="pg-hdr">
+        <div class="eyebrow" style="color:var(--stat)">Subject 03</div>
+        <h2 class="pg-title">Statistics</h2>
+        <p class="pg-desc">Probability — the mathematics of uncertainty, from basic rules to Bayes' theorem and the Central Limit Theorem.</p>
+      </div>
+      <div class="file-block">
+        <div class="file-hdr">
+          <div class="file-info"><span class="ficon">📄</span><div><div class="fname">Statistics – Probability</div><div class="ftype">PDF Document · Google Drive</div></div></div>
+          <div class="file-acts">
+            <a class="btn bs" href="https://drive.google.com/file/d/1ifJ1UdzdKe6xTpH-klxZfabwlJ0Dbgi3/view" target="_blank">👁 View</a>
+            <a class="btn bs" href="https://drive.google.com/uc?export=download&id=1ifJ1UdzdKe6xTpH-klxZfabwlJ0Dbgi3" target="_blank">⬇ Download</a>
+          </div>
+        </div>
+        <iframe class="pdf-frame" src="https://drive.google.com/file/d/1ifJ1UdzdKe6xTpH-klxZfabwlJ0Dbgi3/preview" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="quiz-block" id="stat-qb">
+        <div class="quiz-title">Statistics Quiz</div>
+        <div class="quiz-meta">20 Questions · Probability · Score shown after submission</div>
+        <div id="stat-qs"></div>
+        <div class="quiz-foot">
+          <button class="bsub ss" onclick="submitQuiz('stat')">Submit Answers</button>
+          <div class="score-box" id="stat-sc"></div>
+          <button class="breset" id="stat-rst" style="display:none" onclick="resetQuiz('stat')">↺ Retry</button>
+        </div>
+      </div>
+    </div>
+    <div class="pg-foot">Grade 12 STEM · <b>Beni Suef STEM School</b> · Statistics</div>
+  </div>
+
+</div><!-- #pages -->
+
+<script>
+/* ── QUIZ DATA ── */
+const QD={
+  math:[
+    {q:"Solve: dy/dx = x/y",o:["y² = x² + C","y = x² + C","y² = 2x + C","y = x + C"],c:0,e:"Separate variables: y dy = x dx → integrate both sides → y²/2 = x²/2 + C₀ → y² = x² + C."},
+    {q:"Solve: dy/dx = eˣ / y",o:["y²/2 = eˣ + C","y = eˣ + C","y² = eˣ + C","y/2 = eˣ + C"],c:0,e:"Separate: y dy = eˣ dx → integrate → y²/2 = eˣ + C."},
+    {q:"Solve: dy/dx = y",o:["y = Ceˣ","y = Ce⁻ˣ","y = x + C","y = C ln x"],c:0,e:"dy/y = dx → ln|y| = x + C₀ → y = Ce^x where C = e^C₀."},
+    {q:"Solve: dy/dx = ky",o:["y = Ce^(kx)","y = Ce^(kx²)","y = kx + C","y = Ce^x"],c:0,e:"Separate dy/y = k dx → ln|y| = kx + C₀ → y = Ce^(kx). Standard exponential growth/decay."},
+    {q:"Solve: dy/dx = sin x",o:["y = −cos x + C","y = cos x + C","y = sin x + C","y = −sin x + C"],c:0,e:"Integrate: y = ∫sin x dx = −cos x + C."},
+    {q:"Solve: dy/dx = 1/x",o:["y = ln|x| + C","y = x ln x + C","y = 1/x² + C","y = x + C"],c:0,e:"y = ∫(1/x) dx = ln|x| + C."},
+    {q:"Solve: dy/dx = x²",o:["y = x³/3 + C","y = x²/2 + C","y = 2x + C","y = x³ + C"],c:0,e:"y = ∫x² dx = x³/3 + C by the power rule."},
+    {q:"Solve: dy/dx = cos x",o:["y = sin x + C","y = −sin x + C","y = cos x + C","y = tan x + C"],c:0,e:"y = ∫cos x dx = sin x + C."},
+    {q:"Solve: dy/dx = 2x + 1",o:["y = x² + x + C","y = x² + C","y = 2x² + x + C","y = x + C"],c:0,e:"y = ∫(2x+1) dx = x² + x + C."},
+    {q:"Solve: dy/dx = 1/(1+x²)",o:["y = arctan(x) + C","y = ln(1+x²) + C","y = arcsin(x) + C","y = 1/(2x) + C"],c:0,e:"Standard integral: ∫1/(1+x²) dx = arctan(x) + C."},
+    {q:"What does dy/dx represent?",o:["Rate of change of y w.r.t. x","Area under the curve","Slope of y-axis","Value of y"],c:0,e:"dy/dx is the derivative — the instantaneous rate of change of y as x changes."},
+    {q:"What is a general solution?",o:["Solution containing arbitrary constant C","A numerical approximation","Solution at a specific point","A graphical method"],c:0,e:"A general solution includes the arbitrary constant C, representing a family of curves satisfying the ODE."},
+    {q:"What is a particular solution?",o:["Solution after applying an initial condition","Solution without constants","Solution using Euler's method","The general solution"],c:0,e:"Obtained by substituting an initial condition (e.g. y(0)=2) into the general solution to find C."},
+    {q:"What is a slope field?",o:["Graphical representation of solutions to a DE","A table of values","A numerical method","An exact solution"],c:0,e:"A slope field draws short segments with slope = dy/dx at many (x,y) points, showing solution curve shapes."},
+    {q:"What is Euler's method?",o:["A numerical approximation method for ODEs","An exact analytic method","A graphical technique","Integration by parts"],c:0,e:"Euler: yₙ₊₁ = yₙ + h·f(xₙ,yₙ). Steps forward with step size h to approximate ODE solutions."},
+  ],
+  mech:[
+    {q:"Given I₁ω₁ = I₂ω₂, if I₁=2, ω₁=6, I₂=4, find ω₂.",o:["ω₂ = 3","ω₂ = 12","ω₂ = 6","ω₂ = 2"],c:0,e:"Apply conservation directly: ω₂ = I₁ω₁/I₂ = (2×6)/4 = 12/4 = 3 rad/s."},
+    {q:"If moment of inertia I increases (L conserved), what happens to ω?",o:["ω decreases","ω increases","ω stays the same","ω doubles"],c:0,e:"L = Iω = constant. If I increases, ω must decrease proportionally. Example: figure skater spreading arms."},
+    {q:"When a planet moves closer to the Sun, its orbital speed:",o:["Increases","Decreases","Stays constant","Becomes zero"],c:0,e:"Conservation: L = mvr = constant. Smaller r → larger v. This is Kepler's second law."},
+    {q:"The formula for angular momentum is:",o:["L = Iω","L = mv","L = Iα","L = mr"],c:0,e:"L = Iω, where I is moment of inertia (kg·m²) and ω is angular velocity (rad/s)."},
+    {q:"Net torque equals:",o:["dL/dt","Iα only","L/t","ωI"],c:0,e:"Newton's 2nd law for rotation: τ_net = dL/dt. When τ_net = 0, angular momentum L is conserved."},
+    {q:"When is angular momentum conserved?",o:["When net external torque = 0","When net force = 0","Always","Only in circular motion"],c:0,e:"Angular momentum is conserved in isolated systems where no external torque acts."},
+    {q:"Moment of inertia I depends on:",o:["Mass distribution relative to the axis","Only total mass","Only velocity","Temperature"],c:0,e:"I = Σmr² — depends on how mass is distributed relative to the rotation axis, not just total mass."},
+    {q:"The SI unit of angular momentum is:",o:["kg·m²/s","kg·m/s","N·m","J·s/m"],c:0,e:"L = Iω. Units: [kg·m²]·[rad/s] = kg·m²/s (equivalent to J·s)."},
+    {q:"When a stellar core collapses into a neutron star, rotation:",o:["Speeds up dramatically","Slows down","Stays the same","Stops"],c:0,e:"Radius collapses → I decreases enormously → ω must increase to conserve L = Iω."},
+    {q:"A satellite in elliptical orbit moves fastest when:",o:["Closest to Earth (periapsis)","Farthest from Earth (apoapsis)","At equal distances","Never changes"],c:0,e:"Conservation: L = mvr. Minimum r → maximum v."},
+    {q:"The vector form of angular momentum is:",o:["L = r × p","L = r · p","L = p × r","L = mv × r"],c:0,e:"L = r × p (cross product of position and linear momentum). Direction by right-hand rule."},
+    {q:"If radius r doubles (mass constant), angular velocity ω must:",o:["Divide by 4","Double","Halve","Quadruple"],c:0,e:"I = mr². r→2r means I→4I. Since L = Iω = constant: ω_new = ω_old/4."},
+    {q:"Angular momentum is conserved in:",o:["Isolated systems with no external torque","All systems always","Only frictionless systems","Closed but not open systems"],c:0,e:"Conservation requires τ_net = 0 (no external torque), which applies to isolated systems."},
+    {q:"A gyroscope resists changes in orientation because of:",o:["Conservation of angular momentum","Conservation of energy","Newton's 1st law (linear)","Friction"],c:0,e:"Large angular momentum L resists direction change — a torque is required to reorient it."},
+    {q:"If radius halves (r → r/2), the new angular velocity becomes:",o:["4ω","2ω","ω/4","ω/2"],c:0,e:"I = mr². r→r/2 → I→I/4. L = Iω constant → ω_new = 4ω."},
+  ],
+  stat:[
+    {q:"What is the formula for P(A ∪ B)?",o:["P(A)+P(B)−P(A∩B)","P(A)×P(B)","P(A)+P(B)","P(A∩B)/P(B)"],c:0,e:"Inclusion-exclusion: P(A∪B) = P(A)+P(B)−P(A∩B), avoiding double-counting the intersection."},
+    {q:"If A and B are independent events, then P(A∩B) = ?",o:["P(A)·P(B)","P(A)+P(B)","0","P(A)/P(B)"],c:0,e:"Independence: P(A∩B) = P(A)·P(B). Knowledge of B doesn't affect A."},
+    {q:"Conditional probability P(A|B) is defined as:",o:["P(A∩B)/P(B)","P(A)×P(B)","P(B)/P(A)","P(A)+P(B)"],c:0,e:"P(A|B) = P(A∩B)/P(B) — probability of A given that B has occurred."},
+    {q:"P(A)=0.5, P(B)=0.4, independent. Find P(A∩B).",o:["0.2","0.9","0.1","0.45"],c:0,e:"P(A∩B) = P(A)·P(B) = 0.5 × 0.4 = 0.2."},
+    {q:"Bayes' theorem states:",o:["P(A|B)=P(B|A)P(A)/P(B)","P(A|B)=P(A)+P(B)","P(B|A)=P(A)/P(B)","P(A|B)=P(A)P(B)"],c:0,e:"Bayes: P(A|B) = P(B|A)·P(A)/P(B). Updates probability given new evidence."},
+    {q:"For mutually exclusive events A and B:",o:["P(A∩B)=0","P(A∩B)=P(A)P(B)","P(A∪B)=0","P(A)=P(B)"],c:0,e:"Mutually exclusive means A∩B = ∅, so P(A∩B) = 0."},
+    {q:"The binomial distribution formula P(X=x) is:",o:["ⁿCₓ pˣ(1−p)ⁿ⁻ˣ","pˣ(1−p)ⁿ","n!·pˣ","ⁿCₓ/pˣ"],c:0,e:"P(X=x) = C(n,x)·p^x·(1-p)^(n-x). C(n,x) counts arrangements, p^x for successes, (1-p)^(n-x) for failures."},
+    {q:"The mean of a binomial distribution B(n,p) is:",o:["np","np(1−p)","n/p","p/n"],c:0,e:"E(X) = np. Example: 10 flips, p=0.5 → mean = 5."},
+    {q:"The variance of a binomial distribution is:",o:["np(1−p)","np","n²p","np²"],c:0,e:"Var(X) = np(1−p) = npq. Maximum when p = 0.5."},
+    {q:"The expected value E(X) of a discrete random variable is:",o:["Σ x·P(x)","Σ P(x)","Σ x²·P(x)","max(x·P(x))"],c:0,e:"E(X) = Σ x·P(x) — the probability-weighted average of all possible values."},
+    {q:"Standard deviation σ equals:",o:["√Variance","Variance²","Variance/n","np"],c:0,e:"σ = √Var(X). It measures spread in the same units as the original data."},
+    {q:"Fair coin tossed twice. P(exactly 2 heads) = ?",o:["1/4","1/2","3/4","1"],c:0,e:"P(HH) = (1/2)·(1/2) = 1/4 (independent events)."},
+    {q:"Fair die rolled once. P(even number) = ?",o:["1/2","1/3","2/3","1/6"],c:0,e:"Even outcomes: {2,4,6} → 3 out of 6. P(even) = 3/6 = 1/2."},
+    {q:"The complement rule states P(A') = ?",o:["1−P(A)","P(A)−1","1+P(A)","P(A)/2"],c:0,e:"P(A)+P(A')=1, so P(A')=1−P(A)."},
+    {q:"If P(A)=0.7, find P(A').",o:["0.3","0.7","1.7","0.07"],c:0,e:"P(A')=1−P(A)=1−0.7=0.3."},
+    {q:"The law of total probability states P(A) = ?",o:["Σ P(A|Bᵢ)·P(Bᵢ)","Σ P(Bᵢ)/P(A)","P(A∩B)·n","Σ P(Bᵢ)"],c:0,e:"If {Bᵢ} is a partition of the sample space: P(A) = Σᵢ P(A|Bᵢ)·P(Bᵢ)."},
+    {q:"For a normal distribution N(μ,σ²), the mean is:",o:["μ","σ","σ²","0"],c:0,e:"The normal distribution is centered at μ (mean) with spread σ² (variance)."},
+    {q:"The Z-score of a value x is:",o:["(x−μ)/σ","(μ−x)/σ","x·σ/μ","(x+μ)/σ"],c:0,e:"Z=(x−μ)/σ standardizes x: shows how many standard deviations it is from the mean."},
+    {q:"If σ increases, the normal distribution:",o:["Spreads wider and becomes flatter","Gets narrower and taller","Shifts right","Shifts left"],c:0,e:"Larger σ → more spread → flatter, wider bell curve. Total area remains 1."},
+    {q:"The Central Limit Theorem states as n→∞:",o:["Sample means approach a normal distribution","Population becomes normal","Variance approaches zero","Mean approaches zero"],c:0,e:"CLT: regardless of population distribution, sampling distribution of the mean → N(μ, σ²/n) as n→∞."},
+  ]
+};
+
+/* ── RENDER ── */
+function renderQuiz(s){
+  const el=document.getElementById(s+'-qs');
+  const ecls='e'+s[0]; // em / ec / es
+  el.innerHTML='';
+  QD[s].forEach((q,i)=>{
+    const ltrs=['A','B','C','D'];
+    const opts=q.o.map((o,j)=>`
+      <label class="opt" id="${s}-o${i}-${j}">
+        <input type="radio" name="${s}-q${i}" value="${j}">
+        <span>${ltrs[j]}. ${o}</span>
+      </label>`).join('');
+    el.innerHTML+=`
+      <div class="qc" id="${s}-c${i}">
+        <div class="qnum">Question ${i+1} of ${QD[s].length}</div>
+        <div class="qtxt">${q.q}</div>
+        <div class="opts">${opts}</div>
+        <div class="exp ${ecls}" id="${s}-e${i}"><div class="elbl">💡 Explanation</div>${q.e}</div>
+      </div>`;
+  });
+}
+// em = exp-math color, ec = mech, es = stat
+// Override: use full class names
+function renderQuiz(s){
+  const el=document.getElementById(s+'-qs');
+  const ecls={math:'em',mech:'ec',stat:'es'}[s];
+  el.innerHTML='';
+  QD[s].forEach((q,i)=>{
+    const ltrs=['A','B','C','D'];
+    const opts=q.o.map((o,j)=>`
+      <label class="opt" id="${s}-o${i}-${j}">
+        <input type="radio" name="${s}-q${i}" value="${j}">
+        <span>${ltrs[j]}. ${o}</span>
+      </label>`).join('');
+    el.innerHTML+=`
+      <div class="qc" id="${s}-c${i}">
+        <div class="qnum">Question ${i+1} of ${QD[s].length}</div>
+        <div class="qtxt">${q.q}</div>
+        <div class="opts">${opts}</div>
+        <div class="exp ${ecls}" id="${s}-e${i}"><div class="elbl">💡 Explanation</div>${q.e}</div>
+      </div>`;
+  });
+}
+['math','mech','stat'].forEach(renderQuiz);
+
+/* ── SUBMIT ── */
+function submitQuiz(s){
+  let score=0;
+  QD[s].forEach((q,i)=>{
+    const sel=document.querySelector(`input[name="${s}-q${i}"]:checked`);
+    const card=document.getElementById(`${s}-c${i}`);
+    document.getElementById(`${s}-e${i}`).classList.add('show');
+    document.getElementById(`${s}-o${i}-${q.c}`).classList.add('correct');
+    if(sel){
+      const v=+sel.value;
+      if(v===q.c){score++;card.classList.add('ok');}
+      else{card.classList.add('err');document.getElementById(`${s}-o${i}-${v}`).classList.add('wrong');}
+    }else{card.classList.add('err');}
+    document.querySelectorAll(`input[name="${s}-q${i}"]`).forEach(r=>r.disabled=true);
+  });
+  const tot=QD[s].length,pct=Math.round(score/tot*100);
+  const cls=pct>=80?'sg':pct>=50?'so':'sl';
+  const sc=document.getElementById(`${s}-sc`);
+  sc.innerHTML=`<span>Score:</span> <strong class="${cls}">${score}/${tot} (${pct}%)</strong>`;
+  sc.classList.add('show');
+  document.getElementById(`${s}-rst`).style.display='inline-flex';
+  document.querySelector(`#${s}-qb .bsub`).disabled=true;
+}
+
+function resetQuiz(s){
+  renderQuiz(s);
+  const sc=document.getElementById(`${s}-sc`);
+  sc.classList.remove('show');sc.innerHTML='';
+  document.getElementById(`${s}-rst`).style.display='none';
+  document.querySelector(`#${s}-qb .bsub`).disabled=false;
+}
+
+/* ── PAGE ENGINE ── */
+let cur=0;
+const COLORS=['#e8ecf4','#f0a500','#00c9a7','#e05c8a'];
+const navBs=document.querySelectorAll('.nav-links button');
+const dotBs=document.querySelectorAll('#dots button');
+const pBar=document.getElementById('prog-bar');
+
+function goPage(n){
+  if(n===cur)return;
+  const oldPg=document.getElementById('page-'+cur);
+  const newPg=document.getElementById('page-'+n);
+  oldPg.classList.add('out');
+  setTimeout(()=>{oldPg.classList.remove('active','out');oldPg.scrollTop=0;},300);
+  newPg.classList.add('active');
+  cur=n;
+  navBs.forEach((b,i)=>b.classList.toggle('active',i===n));
+  dotBs.forEach((d,i)=>d.classList.toggle('active',i===n));
+  pBar.style.background=COLORS[n];
+  pBar.style.width='0';
+  document.getElementById('nl').classList.remove('open');
+}
+
+/* progress on scroll */
+document.getElementById('pages').addEventListener('scroll',()=>{
+  const pg=document.getElementById('page-'+cur);
+  if(!pg)return;
+  const sh=pg.scrollHeight-pg.clientHeight;
+  pBar.style.width=(sh>0?(pg.scrollTop/sh)*100:0)+'%';
+},true);
+
+pBar.style.background=COLORS[0];
+
+function toggleBurger(){document.getElementById('nl').classList.toggle('open')}
+</script>
+</body>
+</html>
